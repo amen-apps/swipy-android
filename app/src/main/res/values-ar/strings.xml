@@ -1,0 +1,101 @@
+<resources>
+    <!-- Installed App Name on Device -->
+    <string name="app_name">Swipy</string>
+    <!-- Google Play Store Listing Name -->
+    <string name="play_store_app_name">Swipy - منظف المعرض</string>
+    <!-- Developer / Store Name -->
+    <string name="developer_name">Amen DevOps</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_start_now">لنبدأ الآن</string>
+    <string name="splash_skip">تخطي</string>
+
+    <!-- Common -->
+    <string name="action_back">رجوع</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_return">عودة</string>
+    <string name="action_return_home">العودة للرئيسية</string>
+    <string name="about_support_title">حول التطبيق والدعم</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">اسحب لليسار للحذف، ولليمين للإبقاء.</string>
+    <string name="home_permission_title">يلزم الوصول إلى المعرض</string>
+    <string name="home_permission_body">يحتاج Swipy إلى إذن قراءة صور جهازك لتتمكن من السحب والفرز وتنظيف مساحة التخزين.</string>
+    <string name="home_permission_grant">منح صلاحية الصور</string>
+    <string name="stats_since_started">منذ بدأت استخدام Swipy</string>
+    <string name="stats_lifetime_line">تم حذف %1$d صورة • تم توفير %2$s</string>
+    <string name="home_smart_filters">الفلاتر الذكية</string>
+    <string name="filter_all_photos">جميع الصور</string>
+    <string name="filter_screenshots_only">لقطات الشاشة فقط</string>
+    <string name="filter_screenshots_short">لقطات الشاشة</string>
+    <string name="filter_duplicates_similar">المكررة والمتشابهة</string>
+    <string name="home_sort_order">ترتيب العرض</string>
+    <string name="sort_date_newest">الأحدث أولاً</string>
+    <string name="sort_date_oldest">الأقدم أولاً</string>
+    <string name="sort_size_largest">الأكبر حجماً</string>
+    <string name="sort_size_smallest">الأصغر حجماً</string>
+    <string name="home_all_albums">جميع الألبومات / المجلدات</string>
+    <string name="home_no_albums">لم يتم العثور على ألبومات في هذا الجهاز.</string>
+    <string name="album_photo_count">%1$d صورة</string>
+    <string name="album_selected">محدد</string>
+    <string name="home_scanning_duplicates">جارٍ فحص الصور المكررة…</string>
+    <string name="home_loading_photos">جارٍ تحميل الصور…</string>
+    <string name="home_start_swiping">ابدأ التنظيف • %1$s</string>
+
+    <!-- Swipe Screen -->
+    <string name="swipe_review_count">مراجعة (%1$d)</string>
+    <string name="swipe_no_photos_title">لا توجد صور</string>
+    <string name="swipe_no_photos_body">جرّب اختيار فلتر أو ألبوم آخر.</string>
+    <string name="swipe_back_to_home">العودة للرئيسية</string>
+    <string name="swipe_batch_complete_title">اكتملت المجموعة</string>
+    <string name="swipe_batch_complete_body">تم تحديد %1$d صورة للحذف في هذه المجموعة.</string>
+    <string name="swipe_open_review">مراجعة الصور المحددة (%1$d)</string>
+    <string name="swipe_undo_last">تراجع عن آخر سحب</string>
+    <string name="unknown_album">غير معروف</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_keep">إبقاء</string>
+    <string name="cd_delete_photo">حذف الصورة</string>
+    <string name="cd_keep_photo">إبقاء الصورة</string>
+    <string name="cd_undo_swipe">تراجع عن آخر سحب</string>
+    <string name="label_exact_duplicate">نسخة مطابقة</string>
+    <string name="label_similar_photo">صورة مشابهة</string>
+
+    <!-- Final Review Screen -->
+    <string name="review_title">المراجعة النهائية</string>
+    <string name="review_subtitle">%1$d محددة للحذف • اضغط على أي صورة للاستعادة</string>
+    <string name="review_delete_button">حذف %1$d صورة (%2$s)</string>
+    <string name="review_dialog_title">حذف %1$d صورة؟</string>
+    <string name="review_dialog_message">سيتم حذف هذه الصور (%1$d صورة بمساحة %2$s) نهائياً من جهازك.</string>
+    <string name="review_dialog_confirm">حذف</string>
+    <string name="review_empty_title">لا توجد صور محددة للحذف</string>
+    <string name="review_empty_body">تم الإبقاء على جميع الصور في هذه المجموعة.</string>
+    <string name="cd_marked_for_deletion">محددة للحذف</string>
+
+    <!-- Summary Screen -->
+    <string name="summary_title">عمل رائع!</string>
+    <string name="summary_cleaned_line">قمت بتنظيف %1$d صورة وتوفير %2$s من المساحة.</string>
+    <string name="summary_total_deleted">إجمالي الصور المحذوفة: %1$d</string>
+    <string name="summary_total_saved">إجمالي المساحة الموفرة: %1$s</string>
+
+    <!-- About, Support & Language -->
+    <string name="about_version_developer">الإصدار %1$s • المطور: %2$s</string>
+    <string name="about_description">تنظيف سريع وخاص للصور على جهازك. اسحب لليسار للحذف، ولليمين للإبقاء.</string>
+    <string name="language_section_title">لغة التطبيق</string>
+    <string name="language_system_default">لغة الجهاز الافتراضية</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="developer_support_section">المطور والدعم</string>
+    <string name="support_website">موقع الدعم</string>
+    <string name="developer_email_label">بريد المطور</string>
+    <string name="developer_phone_label">هاتف المطور</string>
+    <string name="github_repository">مستودع GitHub</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+
+    <!-- In-App Update & Errors -->
+    <string name="update_ready_message">تم تنزيل تحديث Swipy وهو جاهز للتثبيت.</string>
+    <string name="update_restart">إعادة التشغيل</string>
+    <string name="error_load_albums">فشل تحميل الألبومات</string>
+    <string name="error_load_photos">فشل تحميل الصور</string>
+    <string name="error_create_delete_request">فشل إنشاء طلب الحذف</string>
+    <string name="error_delete_permission_denied">تم رفض إذن حذف الصور</string>
+</resources>

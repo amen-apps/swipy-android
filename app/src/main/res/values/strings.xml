@@ -1,0 +1,108 @@
+<resources>
+    <!-- Installed App Name on Device -->
+    <string name="app_name">Swipy</string>
+    <!-- Google Play Store Listing Name -->
+    <string name="play_store_app_name">Swipy - Gallery Cleaner</string>
+    <!-- Developer / Store Name -->
+    <string name="developer_name">Amen DevOps</string>
+
+    <!-- Developer & Support Links -->
+    <string name="support_url" translatable="false">https://amen7.qzz.io/</string>
+    <string name="developer_email" translatable="false">amen.devops@gmail.com</string>
+    <string name="developer_phone" translatable="false">+9647714009109</string>
+    <string name="github_url" translatable="false">https://github.com/amen-app/swipy-android</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/amen-app/swipy-android/Privacy</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_start_now">Let\'s Start</string>
+    <string name="splash_skip">Skip</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_return">Return</string>
+    <string name="action_return_home">Return Home</string>
+    <string name="about_support_title">About &amp; Support</string>
+
+    <!-- Home Screen -->
+    <string name="home_subtitle">Swipe left to delete, right to keep.</string>
+    <string name="home_permission_title">Gallery Access Needed</string>
+    <string name="home_permission_body">Swipy needs permission to read your device photos so you can swipe, filter, and clean up storage.</string>
+    <string name="home_permission_grant">Grant Photo Access</string>
+    <string name="stats_since_started">Since you started using Swipy</string>
+    <string name="stats_lifetime_line">%1$d photos deleted • %2$s saved</string>
+    <string name="home_smart_filters">Smart Filters</string>
+    <string name="filter_all_photos">All Photos</string>
+    <string name="filter_screenshots_only">Screenshots Only</string>
+    <string name="filter_screenshots_short">Screenshots</string>
+    <string name="filter_duplicates_similar">Duplicates &amp; Similar</string>
+    <string name="home_sort_order">Sort Order</string>
+    <string name="sort_date_newest">Newest First</string>
+    <string name="sort_date_oldest">Oldest First</string>
+    <string name="sort_size_largest">Largest First</string>
+    <string name="sort_size_smallest">Smallest First</string>
+    <string name="home_all_albums">All Albums / Folders</string>
+    <string name="home_no_albums">No albums found on this device.</string>
+    <string name="album_photo_count">%1$d photos</string>
+    <string name="album_selected">Selected</string>
+    <string name="home_scanning_duplicates">Scanning Duplicates…</string>
+    <string name="home_loading_photos">Loading Photos…</string>
+    <string name="home_start_swiping">Start Swiping • %1$s</string>
+
+    <!-- Swipe Screen -->
+    <string name="swipe_review_count">Review (%1$d)</string>
+    <string name="swipe_no_photos_title">No Photos Found</string>
+    <string name="swipe_no_photos_body">Try selecting a different filter or album.</string>
+    <string name="swipe_back_to_home">Back to Home</string>
+    <string name="swipe_batch_complete_title">Batch Complete</string>
+    <string name="swipe_batch_complete_body">%1$d photos marked for deletion in this batch.</string>
+    <string name="swipe_open_review">Review Marked Photos (%1$d)</string>
+    <string name="swipe_undo_last">Undo Last Swipe</string>
+    <string name="unknown_album">Unknown</string>
+    <string name="action_delete">DELETE</string>
+    <string name="action_keep">KEEP</string>
+    <string name="cd_delete_photo">Delete Photo</string>
+    <string name="cd_keep_photo">Keep Photo</string>
+    <string name="cd_undo_swipe">Undo Last Swipe</string>
+    <string name="label_exact_duplicate">Exact Duplicate</string>
+    <string name="label_similar_photo">Similar Photo</string>
+
+    <!-- Final Review Screen -->
+    <string name="review_title">Final Review</string>
+    <string name="review_subtitle">%1$d marked • Tap any photo to rescue</string>
+    <string name="review_delete_button">Delete %1$d Photos (%2$s)</string>
+    <string name="review_dialog_title">Delete %1$d Photos?</string>
+    <string name="review_dialog_message">These %1$d photos (%2$s) will be permanently deleted from your device.</string>
+    <string name="review_dialog_confirm">Delete</string>
+    <string name="review_empty_title">Nothing Marked for Deletion</string>
+    <string name="review_empty_body">All photos in this batch were kept.</string>
+    <string name="cd_marked_for_deletion">Marked for deletion</string>
+
+    <!-- Summary Screen -->
+    <string name="summary_title">Great Work!</string>
+    <string name="summary_cleaned_line">You cleaned up %1$d photos and freed %2$s.</string>
+    <string name="summary_total_deleted">%1$d total images deleted</string>
+    <string name="summary_total_saved">%1$s total storage saved</string>
+
+    <!-- About, Support & Language -->
+    <string name="about_version_developer">Version %1$s • Developer: %2$s</string>
+    <string name="about_description">Fast, private, on-device gallery cleanup. Swipe left to delete, right to keep.</string>
+    <string name="language_section_title">App Language</string>
+    <string name="language_system_default">System Default</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="developer_support_section">Developer &amp; Support</string>
+    <string name="support_website">Support Website</string>
+    <string name="developer_email_label">Developer Email</string>
+    <string name="developer_phone_label">Developer Phone</string>
+    <string name="github_repository">GitHub Repository</string>
+    <string name="privacy_policy">Privacy Policy</string>
+
+    <!-- In-App Update & Errors -->
+    <string name="update_ready_message">Swipy update downloaded and ready to install.</string>
+    <string name="update_restart">Restart</string>
+    <string name="error_load_albums">Failed to load albums</string>
+    <string name="error_load_photos">Failed to load photos</string>
+    <string name="error_create_delete_request">Failed to create delete request</string>
+    <string name="error_delete_permission_denied">Permission denied while deleting photos</string>
+</resources>
