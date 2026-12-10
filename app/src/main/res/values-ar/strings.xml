@@ -77,7 +77,8 @@
     <string name="summary_total_deleted">إجمالي الصور المحذوفة: %1$d</string>
     <string name="summary_total_saved">إجمالي المساحة الموفرة: %1$s</string>
 
-    <!-- About, Support & Language -->
+    <!-- About, Support & Settings -->
+    <string name="settings_about_title">الإعدادات وحول التطبيق</string>
     <string name="about_version_developer">الإصدار %1$s • المطور: %2$s</string>
     <string name="about_description">تنظيف سريع وخاص للصور على جهازك. اسحب لليسار للحذف، ولليمين للإبقاء.</string>
     <string name="language_section_title">لغة التطبيق</string>
@@ -91,7 +92,82 @@
     <string name="github_repository">مستودع GitHub</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
 
-    <!-- In-App Update & Errors -->
+    <!-- Offline AI Smart Filter -->
+    <string name="ai_section_title">فلتر الذكاء الاصطناعي المحلي</string>
+    <string name="ai_on_device_badge">محلي 100%</string>
+    <string name="ai_section_subtitle">يعمل بالكامل داخل هاتفك عبر ML Kit بدون أي اتصال بالإنترنت.</string>
+    <string name="ai_filter_temp_screenshots_title">لقطات الشاشة المؤقتة</string>
+    <string name="ai_filter_temp_screenshots_short">لقطات مؤقتة (AI)</string>
+    <string name="ai_filter_temp_screenshots_desc">يكتشف رموز التحقق والإيصالات والخرائط والتتبع والمحادثات المؤقتة</string>
+    <string name="ai_filter_best_shot_title">اختيار أفضل لقطة</string>
+    <string name="ai_filter_best_shot_short">أفضل لقطة (AI)</string>
+    <string name="ai_filter_best_shot_desc">يميز اللقطة الأوضح في الصور المتتابعة ويجهز البقية للتنظيف</string>
+    <string name="ai_cached_ready_count">%1$d جاهزة • محفوظة محلياً</string>
+    <string name="ai_best_shot_cached_summary">%1$d مجموعات • %2$d لقطة إضافية</string>
+    <string name="ai_rescan">إعادة الفحص</string>
+    <string name="ai_scanning_temp_screenshots">جارٍ فحص لقطات الشاشة محلياً… %1$d/%2$d</string>
+    <string name="ai_scanning_best_shots">جارٍ تقييم وضوح الصور والوجوه… %1$d/%2$d</string>
+    <string name="ai_scanning_preparing">جارٍ التحليل داخل الهاتف…</string>
+    <string name="ai_tag_otp">رمز تحقق / OTP</string>
+    <string name="ai_tag_receipt">إيصال دفع / تحويل</string>
+    <string name="ai_tag_map_tracking">خريطة / رقم تتبع</string>
+    <string name="ai_tag_chat_note">قائمة / محادثة مؤقتة</string>
+    <string name="ai_tag_screenshot_candidate">مرشح لقطة شاشة</string>
+    <string name="ai_tag_best_shot">أفضل لقطة</string>
+    <string name="ai_tag_lower_clarity">وضوح أقل</string>
+    <string name="ai_best_shot_banner_label">★ أفضل لقطة محفوظة</string>
+    <string name="ai_score_format">الجودة %1$d%%</string>
+    <string name="ai_best_shot_vs_current">تمت تفضيل هذه اللقطة الأوضح في نفس المجموعة</string>
+
+    <!-- Privacy & On-Device Processing (Settings) -->
+    <string name="privacy_section_title">الخصوصية والمعالجة المحلية</string>
+    <string name="privacy_core_motto">لا إنترنت، لا خوادم خارجية، لا تتبع — كل التحليل والحذف يتم داخل هاتفك فقط</string>
+    <string name="privacy_item_ai_title">ذكاء اصطناعي محلي 100%</string>
+    <string name="privacy_item_ai_desc">تعمل مكتبات Google ML Kit محلياً على هاتفك؛ لا تغادر أي صور أو نصوص جهازك أبداً.</string>
+    <string name="privacy_item_no_cloud_title">بدون خوادم خارجية أو رفع سحابي</string>
+    <string name="privacy_item_no_cloud_desc">لا يقوم Swipy برفع صورك أو إرسال أي بيانات إلى خوادم خارجية.</string>
+    <string name="privacy_item_no_tracking_title">بدون تحليلات أو تتبع للمستخدم</string>
+    <string name="privacy_item_no_tracking_desc">لا توجد أدوات تتبع أو إعلانات أو جمع بيانات سلوكية من أي نوع.</string>
+    <string name="privacy_item_mediastore_title">حذف آمن عبر MediaStore المحلي فقط</string>
+    <string name="privacy_item_mediastore_desc">لا يتم حذف أي صورة إلا بعد مراجعتك النهائية وتأكيد نظام أندرويد المحلي.</string>
+
+    <!-- Randomized Cleanup Reminders -->
+    <string name="notifications_section_title">تذكيرات التنظيف</string>
+    <string name="notifications_toggle_title">تذكيرات التنظيف التحفيزية</string>
+    <string name="notifications_toggle_desc">إشعارات لطيفة بفترات عشوائية بين 8 و12 ساعة للحفاظ على سرعة المعرض وتنظيمه.</string>
+    <string name="notifications_permission_denied">يرجى تفعيل إذن الإشعارات من إعدادات أندرويد لتلقي تذكيرات التنظيف.</string>
+    <string name="notification_channel_name">تذكيرات تنظيف المعرض</string>
+    <string name="notification_channel_description">إشعارات تحفيزية محلية لتنظيف الصور وتوفير مساحة التخزين.</string>
+    <string-array name="notification_reminder_titles">
+        <item>حان وقت جولة سريعة في Swipy ✨</item>
+        <item>وفّر مساحة هاتفك في 60 ثانية 📱</item>
+        <item>حافظ على معرضك خفيفاً وسريعاً ⚡</item>
+        <item>هل تراكمت لقطات الشاشة القديمة؟ 🧹</item>
+        <item>رتّب اللقطات المتكررة اليوم 📸</item>
+        <item>افسح مجالاً لذكريات جديدة 💛</item>
+    </string-array>
+    <string-array name="notification_reminder_bodies">
+        <item>اسحب لإزالة لقطات الشاشة المؤقتة والصور المكررة واستعد مساحة تخزين ثمينة الآن.</item>
+        <item>دقيقة واحدة مع Swipy تجعل مساحة جهازك أكثر تنظيماً وأداء هاتفك أسرع.</item>
+        <item>دع الذكاء الاصطناعي المحلي يكشف رموز التحقق والإيصالات والصور الباهتة بخصوصية تامة.</item>
+        <item>اضغط لفتح الفلاتر الذكية وتنظيف لقطات الشاشة المتراكمة بسحبات سريعة.</item>
+        <item>ميزة أفضل لقطة جاهزة للاحتفاظ بالصورة الأوضح ومساعدتك على حذف اللقطات الأقل جودة.</item>
+        <item>كل سحبة توفر مساحة! امنح معرض صورك ترتيباً سريعاً في وقت فراغك.</item>
+    </string-array>
+
+    <!-- In-App Update, GitHub Update Dialog & Errors -->
+    <string name="github_update_title">يتوفر تحديث جديد</string>
+    <string name="github_update_version_badge">الإصدار %1$s</string>
+    <string name="github_update_default_notes">يتوفر إصدار أحدث من Swipy يتضمن تحسينات وإصلاحات للأداء.</string>
+    <string name="github_update_package_size">حجم التحديث: %1$s</string>
+    <string name="github_update_downloading_progress">جارٍ تنزيل التحديث… %1$d%%</string>
+    <string name="github_update_ready_to_install">اكتمل تنزيل التحديث! اضغط على تثبيت الآن لفتح مثبت أندرويد.</string>
+    <string name="github_update_download_install">تنزيل وتثبيت</string>
+    <string name="github_update_open_release">فتح صفحة الإصدار</string>
+    <string name="github_update_install_now">تثبيت الآن</string>
+    <string name="github_update_retry">إعادة المحاولة</string>
+    <string name="github_update_later">لاحقاً</string>
+    <string name="github_update_download_failed">تعذر تنزيل ملف التحديث.</string>
     <string name="update_ready_message">تم تنزيل تحديث Swipy وهو جاهز للتثبيت.</string>
     <string name="update_restart">إعادة التشغيل</string>
     <string name="error_load_albums">فشل تحميل الألبومات</string>

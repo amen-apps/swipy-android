@@ -20,18 +20,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Collections
+import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.FilterNone
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Screenshot
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -44,6 +49,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -94,17 +100,26 @@ fun HomeScreen(
     onRequestPermission: () -> Unit,
     onSelectFilter: (GalleryFilter) -> Unit,
     onSelectSortOrder: (SortOrder) -> Unit,
-    onStartSwiping: () -> Unit,
+    onStartSwiping: (forceAiRescan: Boolean) -> Unit,
+    onConsumeNotificationJump: () -> Unit,
     onOpenAbout: () -> Unit,
     onClearError: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
     var showLanguageDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.errorMessage) {
         val msg = uiState.errorMessage ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(msg)
         onClearError()
+    }
+
+    LaunchedEffect(uiState.openSmartFiltersPending, uiState.hasPermission) {
+        if (uiState.openSmartFiltersPending && uiState.hasPermission) {
+            listState.animateScrollToItem(3)
+            onConsumeNotificationJump()
+        }
     }
 
     if (showLanguageDialog) {
@@ -129,8 +144,60 @@ fun HomeScreen(
                 ) {
                     Column(modifier = Modifier.navigationBarsPadding()) {
                         HorizontalDivider(color = SwipyOutline, thickness = 1.dp)
+                        if (uiState.isScanningAi) {
+                            val progress = uiState.aiScanProgress
+                            val statusText = when {
+                                progress == null || progress.total <= 0 ->
+                                    stringResource(R.string.ai_scanning_preparing)
+                                uiState.activeFilter is GalleryFilter.AiTempScreenshots ->
+                                    stringResource(
+                                        R.string.ai_scanning_temp_screenshots,
+                                        progress.processed,
+                                        progress.total
+                                    )
+                                else ->
+                                    stringResource(
+                                        R.string.ai_scanning_best_shots,
+                                        progress.processed,
+                                        progress.total
+                                    )
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = statusText,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = SwipyGold,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                if (progress != null && progress.total > 0) {
+                                    LinearProgressIndicator(
+                                        progress = { progress.fraction },
+                                        color = SwipyGold,
+                                        trackColor = SwipyCard,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(4.dp))
+                                    )
+                                } else {
+                                    LinearProgressIndicator(
+                                        color = SwipyGold,
+                                        trackColor = SwipyCard,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(RoundedCornerShape(4.dp))
+                                    )
+                                }
+                            }
+                        }
                         Button(
-                            onClick = onStartSwiping,
+                            onClick = { onStartSwiping(false) },
                             enabled = !uiState.isLoading,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -150,10 +217,10 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = if (uiState.isScanningDuplicates) {
-                                        stringResource(R.string.home_scanning_duplicates)
-                                    } else {
-                                        stringResource(R.string.home_loading_photos)
+                                    text = when {
+                                        uiState.isScanningAi -> stringResource(R.string.ai_scanning_preparing)
+                                        uiState.isScanningDuplicates -> stringResource(R.string.home_scanning_duplicates)
+                                        else -> stringResource(R.string.home_loading_photos)
                                     },
                                     fontWeight = FontWeight.Bold
                                 )
@@ -190,6 +257,7 @@ fun HomeScreen(
         }
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -236,8 +304,8 @@ fun HomeScreen(
                         ) {
                             IconButton(onClick = onOpenAbout) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Info,
-                                    contentDescription = stringResource(R.string.about_support_title),
+                                    imageVector = Icons.Rounded.Settings,
+                                    contentDescription = stringResource(R.string.settings_about_title),
                                     tint = SwipyGold
                                 )
                             }
@@ -282,6 +350,109 @@ fun HomeScreen(
                             )
                         }
                     }
+                }
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = SwipyGold,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.ai_section_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = SwipyTextPrimary
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = SwipyGold.copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, SwipyGoldBorder)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Lock,
+                                    contentDescription = null,
+                                    tint = SwipyGold,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(R.string.ai_on_device_badge),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = SwipyGold
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(R.string.ai_section_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    OfflineAiFilterCard(
+                        title = stringResource(R.string.ai_filter_temp_screenshots_title),
+                        description = stringResource(R.string.ai_filter_temp_screenshots_desc),
+                        icon = Icons.Rounded.DocumentScanner,
+                        selected = uiState.activeFilter is GalleryFilter.AiTempScreenshots,
+                        cachedBadge = uiState.cachedTempScreenshotsCount?.let { count ->
+                            stringResource(R.string.ai_cached_ready_count, count)
+                        },
+                        onClick = { onSelectFilter(GalleryFilter.AiTempScreenshots) },
+                        onRescan = if (uiState.cachedTempScreenshotsCount != null && !uiState.isLoading) {
+                            {
+                                onSelectFilter(GalleryFilter.AiTempScreenshots)
+                                onStartSwiping(true)
+                            }
+                        } else {
+                            null
+                        }
+                    )
+
+                    OfflineAiFilterCard(
+                        title = stringResource(R.string.ai_filter_best_shot_title),
+                        description = stringResource(R.string.ai_filter_best_shot_desc),
+                        icon = Icons.Rounded.AutoFixHigh,
+                        selected = uiState.activeFilter is GalleryFilter.AiBestShotPicker,
+                        cachedBadge = if (uiState.cachedBestShotClusterCount != null &&
+                            uiState.cachedBestShotExtraCount != null
+                        ) {
+                            stringResource(
+                                R.string.ai_best_shot_cached_summary,
+                                uiState.cachedBestShotClusterCount,
+                                uiState.cachedBestShotExtraCount
+                            )
+                        } else {
+                            null
+                        },
+                        onClick = { onSelectFilter(GalleryFilter.AiBestShotPicker) },
+                        onRescan = if (uiState.cachedBestShotClusterCount != null && !uiState.isLoading) {
+                            {
+                                onSelectFilter(GalleryFilter.AiBestShotPicker)
+                                onStartSwiping(true)
+                            }
+                        } else {
+                            null
+                        }
+                    )
                 }
             }
 
@@ -371,6 +542,115 @@ fun HomeScreen(
 }
 
 @Composable
+private fun OfflineAiFilterCard(
+    title: String,
+    description: String,
+    icon: ImageVector,
+    selected: Boolean,
+    cachedBadge: String?,
+    onClick: () -> Unit,
+    onRescan: (() -> Unit)?
+) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(
+            width = if (selected) 2.dp else 1.dp,
+            color = if (selected) SwipyGold else SwipyGoldBorder
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) SwipyGold.copy(alpha = 0.14f) else SwipyCard
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(SwipyGold.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = SwipyGold,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (selected) SwipyGold else SwipyTextPrimary,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (cachedBadge != null || onRescan != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (cachedBadge != null) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = SwipySurface,
+                                border = BorderStroke(1.dp, SwipyOutline)
+                            ) {
+                                Text(
+                                    text = cachedBadge,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = SwipyGold,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                        if (onRescan != null) {
+                            Surface(
+                                onClick = onRescan,
+                                shape = RoundedCornerShape(8.dp),
+                                color = SwipySurface,
+                                border = BorderStroke(1.dp, SwipyGoldBorder)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Refresh,
+                                        contentDescription = stringResource(R.string.ai_rescan),
+                                        tint = SwipyGold,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = stringResource(R.string.ai_rescan),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = SwipyGold,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun LanguagePickerDialog(
     selectedLanguage: AppLanguage,
     onSelect: (AppLanguage) -> Unit,
@@ -453,8 +733,8 @@ private fun PermissionPrompt(
             }
             IconButton(onClick = onOpenAbout) {
                 Icon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = stringResource(R.string.about_support_title),
+                    imageVector = Icons.Rounded.Settings,
+                    contentDescription = stringResource(R.string.settings_about_title),
                     tint = SwipyGold
                 )
             }

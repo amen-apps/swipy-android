@@ -7,10 +7,10 @@
     <string name="developer_name">Amen DevOps</string>
 
     <!-- Developer & Support Links -->
-    <string name="support_url" translatable="false">https://amen7.qzz.io/</string>
+    <string name="support_url" translatable="false">https://amen-apps.github.io/</string>
     <string name="developer_email" translatable="false">amen.devops@gmail.com</string>
     <string name="developer_phone" translatable="false">+9647714009109</string>
-    <string name="github_url" translatable="false">https://github.com/amen-app/swipy-android</string>
+    <string name="github_url" translatable="false">https://github.com/amen-apps/swipy-android/releases/tag/UPDATE</string>
     <string name="privacy_policy_url" translatable="false">https://github.com/amen-app/swipy-android/Privacy</string>
 
     <!-- Splash Screen -->
@@ -84,7 +84,8 @@
     <string name="summary_total_deleted">%1$d total images deleted</string>
     <string name="summary_total_saved">%1$s total storage saved</string>
 
-    <!-- About, Support & Language -->
+    <!-- About, Support & Settings -->
+    <string name="settings_about_title">Settings &amp; About</string>
     <string name="about_version_developer">Version %1$s • Developer: %2$s</string>
     <string name="about_description">Fast, private, on-device gallery cleanup. Swipe left to delete, right to keep.</string>
     <string name="language_section_title">App Language</string>
@@ -98,7 +99,82 @@
     <string name="github_repository">GitHub Repository</string>
     <string name="privacy_policy">Privacy Policy</string>
 
-    <!-- In-App Update & Errors -->
+    <!-- Offline AI Smart Filter -->
+    <string name="ai_section_title">Offline AI Smart Filter</string>
+    <string name="ai_on_device_badge">100% On-Device</string>
+    <string name="ai_section_subtitle">Runs strictly inside your phone via ML Kit with zero internet.</string>
+    <string name="ai_filter_temp_screenshots_title">Temporary Screenshots</string>
+    <string name="ai_filter_temp_screenshots_short">AI Temp Screenshots</string>
+    <string name="ai_filter_temp_screenshots_desc">Detects OTPs, receipts, maps, tracking &amp; transient chats</string>
+    <string name="ai_filter_best_shot_title">Best Shot Picker</string>
+    <string name="ai_filter_best_shot_short">AI Best Shot</string>
+    <string name="ai_filter_best_shot_desc">Picks the sharpest burst photo &amp; queues blurry extras</string>
+    <string name="ai_cached_ready_count">%1$d ready • Cached</string>
+    <string name="ai_best_shot_cached_summary">%1$d clusters • %2$d extra shots</string>
+    <string name="ai_rescan">Rescan</string>
+    <string name="ai_scanning_temp_screenshots">Scanning Screenshots On-Device… %1$d/%2$d</string>
+    <string name="ai_scanning_best_shots">Scoring Photo Clarity &amp; Faces… %1$d/%2$d</string>
+    <string name="ai_scanning_preparing">Analyzing on-device…</string>
+    <string name="ai_tag_otp">OTP / Verification Code</string>
+    <string name="ai_tag_receipt">Payment Receipt</string>
+    <string name="ai_tag_map_tracking">Map / Tracking</string>
+    <string name="ai_tag_chat_note">List / Transient Chat</string>
+    <string name="ai_tag_screenshot_candidate">Screenshot Candidate</string>
+    <string name="ai_tag_best_shot">Best Shot</string>
+    <string name="ai_tag_lower_clarity">Lower Clarity</string>
+    <string name="ai_best_shot_banner_label">★ Best Shot Kept</string>
+    <string name="ai_score_format">Quality %1$d%%</string>
+    <string name="ai_best_shot_vs_current">Sharper candidate preserved in this burst cluster</string>
+
+    <!-- Privacy & On-Device Processing (Settings) -->
+    <string name="privacy_section_title">Privacy &amp; On-Device Processing</string>
+    <string name="privacy_core_motto">No internet, no external servers, no tracking — all analysis and deletion happen strictly inside your phone.</string>
+    <string name="privacy_item_ai_title">100% On-Device AI</string>
+    <string name="privacy_item_ai_desc">Google ML Kit runs locally on your phone; no photos, faces, or text ever leave your device.</string>
+    <string name="privacy_item_no_cloud_title">Zero External Servers &amp; No Cloud Upload</string>
+    <string name="privacy_item_no_cloud_desc">Swipy does not upload, back up, or send media to any external servers.</string>
+    <string name="privacy_item_no_tracking_title">Zero Analytics / User Tracking</string>
+    <string name="privacy_item_no_tracking_desc">No behavioral analytics, no ad SDKs, and no user profiling of any kind.</string>
+    <string name="privacy_item_mediastore_title">Safe Local MediaStore Deletion Only</string>
+    <string name="privacy_item_mediastore_desc">Deletions happen only after your final review via Android\'s system MediaStore prompt.</string>
+
+    <!-- Randomized Cleanup Reminders -->
+    <string name="notifications_section_title">Cleanup Reminders</string>
+    <string name="notifications_toggle_title">Motivational Cleanup Reminders</string>
+    <string name="notifications_toggle_desc">Natural reminders at randomized 8–12 hour intervals to keep your gallery fast and tidy.</string>
+    <string name="notifications_permission_denied">Enable notification permission in Android settings to receive cleanup reminders.</string>
+    <string name="notification_channel_name">Gallery Cleanup Reminders</string>
+    <string name="notification_channel_description">Motivational offline reminders to declutter photos and free storage space.</string>
+    <string-array name="notification_reminder_titles">
+        <item>Time for a quick Swipy refresh ✨</item>
+        <item>Free up space in 60 seconds 📱</item>
+        <item>Keep your gallery light &amp; fast ⚡</item>
+        <item>Old screenshots piling up? 🧹</item>
+        <item>Declutter a few burst shots today 📸</item>
+        <item>Make room for new memories 💛</item>
+    </string-array>
+    <string-array name="notification_reminder_bodies">
+        <item>Swipe away temporary screenshots and duplicate shots to reclaim valuable storage right now.</item>
+        <item>A 1-minute Swipy session keeps your phone storage clean, organized, and running smoothly.</item>
+        <item>Let Offline AI find expired OTPs, receipts, and blurry extras—100% private on your phone.</item>
+        <item>Tap to open Smart Filters and clear out leftover screenshots in just a few swipes.</item>
+        <item>Your Best Shot Picker is ready to keep your sharpest photos and clear out the clutter.</item>
+        <item>Every swipe saves space! Give your gallery a quick tidy-up whenever you have a spare moment.</item>
+    </string-array>
+
+    <!-- In-App Update, GitHub Update Dialog & Errors -->
+    <string name="github_update_title">New Update Available</string>
+    <string name="github_update_version_badge">Version %1$s</string>
+    <string name="github_update_default_notes">A newer version of Swipy is ready with improvements and bug fixes.</string>
+    <string name="github_update_package_size">Package size: %1$s</string>
+    <string name="github_update_downloading_progress">Downloading update… %1$d%%</string>
+    <string name="github_update_ready_to_install">Update downloaded! Tap Install Now to open the Android installer.</string>
+    <string name="github_update_download_install">Download &amp; Install</string>
+    <string name="github_update_open_release">Open Release Page</string>
+    <string name="github_update_install_now">Install Now</string>
+    <string name="github_update_retry">Retry</string>
+    <string name="github_update_later">Later</string>
+    <string name="github_update_download_failed">Failed to download update package.</string>
     <string name="update_ready_message">Swipy update downloaded and ready to install.</string>
     <string name="update_restart">Restart</string>
     <string name="error_load_albums">Failed to load albums</string>

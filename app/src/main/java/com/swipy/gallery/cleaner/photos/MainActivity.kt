@@ -1,16 +1,20 @@
 package com.swipy.gallery.cleaner.photos
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,8 +27,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -32,7 +38,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -42,6 +47,8 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.swipy.gallery.cleaner.photos.notifications.CleanupNotificationHelper
+import com.swipy.gallery.cleaner.photos.ui.components.GithubUpdateDialog
 import com.swipy.gallery.cleaner.photos.ui.screens.AboutSupportScreen
 import com.swipy.gallery.cleaner.photos.ui.screens.FinalReviewScreen
 import com.swipy.gallery.cleaner.photos.ui.screens.HomeScreen
@@ -51,8 +58,12 @@ import com.swipy.gallery.cleaner.photos.ui.screens.VideoSplashScreen
 import com.swipy.gallery.cleaner.photos.ui.theme.SwipyTheme
 import com.swipy.gallery.cleaner.photos.viewmodel.GalleryViewModel
 import kotlinx.coroutines.launch
+import java.io.File
 
 class MainActivity : AppCompatActivity() {
+
+    private val galleryViewModel: GalleryViewModel by viewModels()
+    private var launchToSmartFiltersSignal by mutableStateOf(false)
 
     private fun requiredMediaPermissions(): Array<String> {
         return when {
@@ -85,6 +96,20 @@ class MainActivity : AppCompatActivity() {
         return fullGranted || selectedGranted
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(CleanupNotificationHelper.EXTRA_OPEN_SMART_FILTERS, false) == true) {
+            intent.removeExtra(CleanupNotificationHelper.EXTRA_OPEN_SMART_FILTERS)
+            galleryViewModel.onOpenedFromNotification()
+            launchToSmartFiltersSignal = true
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -92,23 +117,70 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT)
         )
 
+        CleanupNotificationHelper.ensureNotificationChannel(this)
+        handleNotificationIntent(intent)
+
+        val openedFromNotification =
+            galleryViewModel.uiState.value.openSmartFiltersPending || launchToSmartFiltersSignal
+
         setContent {
             SwipyTheme {
                 val navController = rememberNavController()
-                val viewModel: GalleryViewModel = viewModel()
-                val uiState by viewModel.uiState.collectAsState()
-                val cumulativeStats by viewModel.cumulativeStats.collectAsState()
-                val selectedLanguage by viewModel.selectedLanguage.collectAsState()
+                val uiState by galleryViewModel.uiState.collectAsState()
+                val cumulativeStats by galleryViewModel.cumulativeStats.collectAsState()
+                val selectedLanguage by galleryViewModel.selectedLanguage.collectAsState()
+                val remindersEnabled by galleryViewModel.remindersEnabled.collectAsState()
+                val hasPromptedNotificationPermission by galleryViewModel
+                    .hasPromptedNotificationPermission.collectAsState()
+                val githubUpdateState by galleryViewModel.githubUpdateState.collectAsState()
+
                 val updateSnackbarHost = remember { SnackbarHostState() }
                 val coroutineScope = rememberCoroutineScope()
                 val appUpdateManager = remember { AppUpdateManagerFactory.create(this@MainActivity) }
                 val lifecycleOwner = LocalLifecycleOwner.current
+                var pendingInstallApk by remember { mutableStateOf<File?>(null) }
 
                 val permissionLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.RequestMultiplePermissions()
                 ) {
                     if (hasMediaPermission()) {
-                        viewModel.onPermissionGranted()
+                        galleryViewModel.onPermissionGranted()
+                    }
+                }
+
+                val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission()
+                ) { granted ->
+                    galleryViewModel.markNotificationPermissionPrompted()
+                    if (granted) {
+                        galleryViewModel.syncNotificationScheduleIfPermitted()
+                    }
+                }
+
+                val unknownSourcesLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.StartActivityForResult()
+                ) {
+                    val apkToInstall = pendingInstallApk
+                    if (apkToInstall != null && packageManager.canRequestPackageInstalls()) {
+                        pendingInstallApk = null
+                        runCatching {
+                            startActivity(galleryViewModel.buildApkInstallIntent(apkToInstall))
+                        }
+                    }
+                }
+
+                fun launchApkInstall(apkFile: File) {
+                    if (!packageManager.canRequestPackageInstalls()) {
+                        pendingInstallApk = apkFile
+                        val settingsIntent = Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:$packageName")
+                        )
+                        unknownSourcesLauncher.launch(settingsIntent)
+                    } else {
+                        runCatching {
+                            startActivity(galleryViewModel.buildApkInstallIntent(apkFile))
+                        }
                     }
                 }
 
@@ -116,13 +188,13 @@ class MainActivity : AppCompatActivity() {
                     contract = ActivityResultContracts.StartIntentSenderForResult()
                 ) { result ->
                     if (result.resultCode == RESULT_OK) {
-                        viewModel.onSystemDeleteConfirmed {
+                        galleryViewModel.onSystemDeleteConfirmed {
                             navController.navigate("summary") {
                                 popUpTo("home") { inclusive = false }
                             }
                         }
                     } else {
-                        viewModel.onSystemDeleteCancelled()
+                        galleryViewModel.onSystemDeleteCancelled()
                     }
                 }
 
@@ -180,6 +252,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 LaunchedEffect(Unit) {
+                    galleryViewModel.checkForGithubUpdate()
                     appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
                         if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                             info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
@@ -195,7 +268,31 @@ class MainActivity : AppCompatActivity() {
 
                 LaunchedEffect(Unit) {
                     if (hasMediaPermission()) {
-                        viewModel.onPermissionGranted()
+                        galleryViewModel.onPermissionGranted()
+                    }
+                }
+
+                // Request Android 13+ POST_NOTIFICATIONS cleanly once gallery access is granted
+                LaunchedEffect(uiState.hasPermission, hasPromptedNotificationPermission, remindersEnabled) {
+                    if (uiState.hasPermission &&
+                        remindersEnabled &&
+                        !hasPromptedNotificationPermission &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !CleanupNotificationHelper.hasNotificationPermission(this@MainActivity)
+                    ) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else if (uiState.hasPermission && remindersEnabled) {
+                        galleryViewModel.syncNotificationScheduleIfPermitted()
+                    }
+                }
+
+                LaunchedEffect(launchToSmartFiltersSignal) {
+                    if (launchToSmartFiltersSignal) {
+                        launchToSmartFiltersSignal = false
+                        navController.navigate("home") {
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                            launchSingleTop = true
+                        }
                     }
                 }
 
@@ -204,8 +301,10 @@ class MainActivity : AppCompatActivity() {
                     deleteConfirmLauncher.launch(IntentSenderRequest.Builder(sender).build())
                 }
 
+                val startDestination = if (openedFromNotification) "home" else "splash"
+
                 Box(modifier = Modifier.fillMaxSize()) {
-                    NavHost(navController = navController, startDestination = "splash") {
+                    NavHost(navController = navController, startDestination = startDestination) {
                         composable("splash") {
                             VideoSplashScreen(
                                 onFinished = {
@@ -221,28 +320,31 @@ class MainActivity : AppCompatActivity() {
                                 uiState = uiState,
                                 cumulativeStats = cumulativeStats,
                                 selectedLanguage = selectedLanguage,
-                                onSelectLanguage = viewModel::setAppLanguage,
+                                onSelectLanguage = galleryViewModel::setAppLanguage,
                                 onRequestPermission = {
                                     permissionLauncher.launch(requiredMediaPermissions())
                                 },
-                                onSelectFilter = viewModel::selectFilter,
-                                onSelectSortOrder = viewModel::selectSortOrder,
-                                onStartSwiping = {
-                                    viewModel.startSession {
+                                onSelectFilter = galleryViewModel::selectFilter,
+                                onSelectSortOrder = galleryViewModel::selectSortOrder,
+                                onStartSwiping = { forceRescan ->
+                                    galleryViewModel.startSession(forceAiRescan = forceRescan) {
                                         navController.navigate("swipe")
                                     }
                                 },
+                                onConsumeNotificationJump = galleryViewModel::consumeOpenSmartFiltersPending,
                                 onOpenAbout = {
                                     navController.navigate("about")
                                 },
-                                onClearError = viewModel::clearError
+                                onClearError = galleryViewModel::clearError
                             )
                         }
 
                         composable("about") {
                             AboutSupportScreen(
                                 selectedLanguage = selectedLanguage,
-                                onSelectLanguage = viewModel::setAppLanguage,
+                                remindersEnabled = remindersEnabled,
+                                onSelectLanguage = galleryViewModel::setAppLanguage,
+                                onToggleReminders = galleryViewModel::setRemindersEnabled,
                                 onBack = { navController.popBackStack() }
                             )
                         }
@@ -251,9 +353,9 @@ class MainActivity : AppCompatActivity() {
                             SwipeScreen(
                                 uiState = uiState,
                                 onBack = { navController.popBackStack() },
-                                onSwipeLeftDelete = viewModel::swipeLeftToDelete,
-                                onSwipeRightKeep = viewModel::swipeRightToKeep,
-                                onUndo = viewModel::undoLastSwipe,
+                                onSwipeLeftDelete = galleryViewModel::swipeLeftToDelete,
+                                onSwipeRightKeep = galleryViewModel::swipeRightToKeep,
+                                onUndo = galleryViewModel::undoLastSwipe,
                                 onOpenReview = {
                                     navController.navigate("review")
                                 }
@@ -264,15 +366,15 @@ class MainActivity : AppCompatActivity() {
                             FinalReviewScreen(
                                 uiState = uiState,
                                 onBack = { navController.popBackStack() },
-                                onToggleRescue = viewModel::toggleRescuePhoto,
+                                onToggleRescue = galleryViewModel::toggleRescuePhoto,
                                 onConfirmDelete = {
-                                    viewModel.executeDeletion {
+                                    galleryViewModel.executeDeletion {
                                         navController.navigate("summary") {
                                             popUpTo("home") { inclusive = false }
                                         }
                                     }
                                 },
-                                onClearError = viewModel::clearError
+                                onClearError = galleryViewModel::clearError
                             )
                         }
 
@@ -285,6 +387,23 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
                     }
+
+                    GithubUpdateDialog(
+                        state = githubUpdateState,
+                        onStartDownload = {
+                            galleryViewModel.startGithubUpdateDownload { apkFile ->
+                                launchApkInstall(apkFile)
+                            }
+                        },
+                        onCancelDownload = galleryViewModel::cancelGithubUpdateDownload,
+                        onInstallApk = ::launchApkInstall,
+                        onOpenReleasePage = { url ->
+                            runCatching {
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            }
+                        },
+                        onDismiss = galleryViewModel::dismissGithubUpdateDialog
+                    )
 
                     SnackbarHost(
                         hostState = updateSnackbarHost,

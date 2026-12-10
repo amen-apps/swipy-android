@@ -116,16 +116,34 @@ class MediaStoreRepository(private val context: Context) {
         var selectionArgs: Array<String>? = null
 
         when (filter) {
-            is GalleryFilter.ScreenshotsOnly -> {
-                selection = "(LOWER(${MediaStore.Images.Media.BUCKET_DISPLAY_NAME}) LIKE ? OR LOWER($relativePathColName) LIKE ?)"
-                selectionArgs = arrayOf("%screenshot%", "%screenshot%")
+            is GalleryFilter.ScreenshotsOnly,
+            is GalleryFilter.AiTempScreenshots -> {
+                selection = buildString {
+                    append("(")
+                    append("LOWER(COALESCE(${MediaStore.Images.Media.BUCKET_DISPLAY_NAME}, '')) LIKE ? OR ")
+                    append("LOWER(COALESCE($relativePathColName, '')) LIKE ? OR ")
+                    append("LOWER(COALESCE(${MediaStore.Images.Media.DISPLAY_NAME}, '')) LIKE ? OR ")
+                    append("LOWER(COALESCE(${MediaStore.Images.Media.BUCKET_DISPLAY_NAME}, '')) LIKE ? OR ")
+                    append("LOWER(COALESCE($relativePathColName, '')) LIKE ? OR ")
+                    append("LOWER(COALESCE(${MediaStore.Images.Media.DISPLAY_NAME}, '')) LIKE ? OR ")
+                    append("COALESCE(${MediaStore.Images.Media.BUCKET_DISPLAY_NAME}, '') LIKE ? OR ")
+                    append("COALESCE($relativePathColName, '') LIKE ? OR ")
+                    append("COALESCE(${MediaStore.Images.Media.DISPLAY_NAME}, '') LIKE ?")
+                    append(")")
+                }
+                selectionArgs = arrayOf(
+                    "%screenshot%", "%screenshot%", "%screenshot%",
+                    "%screencapture%", "%screencapture%", "%screen_shot%",
+                    "%لقط%", "%لقط%", "%لقط%"
+                )
             }
             is GalleryFilter.Album -> {
                 selection = "${MediaStore.Images.Media.BUCKET_ID} = ?"
                 selectionArgs = arrayOf(filter.bucketId)
             }
             is GalleryFilter.AllPhotos,
-            is GalleryFilter.DuplicateAndSimilar -> {
+            is GalleryFilter.DuplicateAndSimilar,
+            is GalleryFilter.AiBestShotPicker -> {
                 // No SQL filter; load all photos
             }
         }
@@ -181,6 +199,20 @@ class MediaStoreRepository(private val context: Context) {
             }
         }
 
+        // If Temporary Screenshots AI query found zero explicit screenshot paths on this device,
+        // fall back to general gallery photos so the AI scanner can still inspect & populate a queue.
+        if (photos.isEmpty() && filter is GalleryFilter.AiTempScreenshots) {
+            android.util.Log.d(
+                "MediaStoreRepository",
+                "No dedicated screenshots found via MediaStore filter; falling back to all photos for AI scan"
+            )
+            return@withContext getPhotos(GalleryFilter.AllPhotos, sortOrder)
+        }
+
+        android.util.Log.d(
+            "MediaStoreRepository",
+            "Loaded ${photos.size} photos for filter=$filter, sort=$sortOrder"
+        )
         photos
     }
 

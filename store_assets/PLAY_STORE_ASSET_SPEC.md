@@ -18,10 +18,10 @@
 - **Developer / Store Name (`@string/developer_name`)**: `Amen DevOps`
 - **Application ID / Package Name**: `com.swipy.gallery.cleaner.photos`
 - **Initial Release Version**: `versionCode = 1`, `versionName = "1.0.0"`
-- **Support URL**: `https://amen7.qzz.io/`
+- **Support URL**: `https://amen-apps.github.io/`
 - **Developer Email**: `amen.devops@gmail.com`
 - **Developer Phone**: `+9647714009109`
-- **GitHub URL**: `https://github.com/amen-app/swipy-android`
+- **GitHub URL**: `https://github.com/amen-apps/swipy-android/releases/tag/UPDATE`
 - **Privacy Policy URL**: `https://github.com/amen-app/swipy-android/Privacy`
 
 ## 3. Release App Bundle (`.aab`) Signing Setup

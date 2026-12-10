@@ -94,8 +94,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.coil.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.play.app.update.ktx)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.face.detection)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

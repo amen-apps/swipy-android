@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -58,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -77,6 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.swipy.gallery.cleaner.photos.R
+import com.swipy.gallery.cleaner.photos.model.GalleryFilter
 import com.swipy.gallery.cleaner.photos.model.PhotoItem
 import com.swipy.gallery.cleaner.photos.model.SimilarityType
 import com.swipy.gallery.cleaner.photos.model.localizedLabel
@@ -357,6 +360,13 @@ fun SwipeScreen(
             }
         }
 
+        val bestShotForCurrent = if (uiState.activeFilter is GalleryFilter.AiBestShotPicker) {
+            currentPhoto.clusterId?.let { uiState.bestShotsByCluster[it] }
+        } else {
+            null
+        }
+        val originalLayoutDirection = LocalLayoutDirection.current
+
         // Keep physical Left = Delete and physical Right = Keep fixed regardless of RTL/LTR
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(
@@ -367,6 +377,17 @@ fun SwipeScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
+                if (bestShotForCurrent != null) {
+                    CompositionLocalProvider(LocalLayoutDirection provides originalLayoutDirection) {
+                        BestShotComparisonBanner(
+                            bestShot = bestShotForCurrent,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                        )
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -554,6 +575,69 @@ fun SwipeScreen(
 }
 
 @Composable
+private fun BestShotComparisonBanner(
+    bestShot: PhotoItem,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, SwipyGoldBorder),
+        colors = CardDefaults.cardColors(containerColor = SwipyCard)
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AsyncImage(
+                model = bestShot.uri,
+                contentDescription = bestShot.displayName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Surface(
+                        color = SwipyGold,
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ai_best_shot_banner_label),
+                            color = SwipyBlack,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        )
+                    }
+                    bestShot.aiScore?.let { score ->
+                        Text(
+                            text = stringResource(R.string.ai_score_format, score.roundToInt()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = SwipyGold,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.ai_best_shot_vs_current),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun PhotoCard(
     photo: PhotoItem,
     borderColor: Color,
@@ -564,6 +648,10 @@ private fun PhotoCard(
         SimilarityType.EXACT_DUPLICATE -> stringResource(R.string.label_exact_duplicate)
         SimilarityType.SIMILAR_PHOTO -> stringResource(R.string.label_similar_photo)
         null -> null
+    }
+    val smartTagLabel = photo.smartTag?.localizedLabel()
+    val scoreText = photo.aiScore?.let { score ->
+        stringResource(R.string.ai_score_format, score.roundToInt())
     }
 
     Card(
@@ -587,13 +675,58 @@ private fun PhotoCard(
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.80f))
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.84f))
                         )
                     )
                     .padding(18.dp)
             ) {
                 Column {
-                    if (similarityLabel != null) {
+                    if (smartTagLabel != null) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        ) {
+                            Surface(
+                                color = SwipyGold,
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = SwipyBlack,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = smartTagLabel,
+                                        color = SwipyBlack,
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
+                            }
+                            if (scoreText != null) {
+                                Surface(
+                                    color = SwipyBlack.copy(alpha = 0.78f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    border = BorderStroke(1.dp, SwipyGoldBorder)
+                                ) {
+                                    Text(
+                                        text = scoreText,
+                                        color = SwipyGold,
+                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                        }
+                    } else if (similarityLabel != null) {
                         Surface(
                             color = SwipyGold,
                             shape = RoundedCornerShape(8.dp),
