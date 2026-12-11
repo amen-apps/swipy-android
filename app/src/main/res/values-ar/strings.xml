@@ -86,10 +86,10 @@
     <string name="language_english">English</string>
     <string name="language_arabic">العربية</string>
     <string name="developer_support_section">المطور والدعم</string>
-    <string name="support_website">موقع الدعم</string>
+    <string name="support_website">موقع المطور</string>
     <string name="developer_email_label">بريد المطور</string>
     <string name="developer_phone_label">هاتف المطور</string>
-    <string name="github_repository">مستودع GitHub</string>
+    <string name="github_repository">المزيد من التطبيقات</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
 
     <!-- Offline AI Smart Filter -->

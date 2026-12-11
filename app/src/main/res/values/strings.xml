@@ -10,8 +10,8 @@
     <string name="support_url" translatable="false">https://amen-apps.github.io/</string>
     <string name="developer_email" translatable="false">amen.devops@gmail.com</string>
     <string name="developer_phone" translatable="false">+9647714009109</string>
-    <string name="github_url" translatable="false">https://github.com/amen-apps/swipy-android/releases/tag/UPDATE</string>
-    <string name="privacy_policy_url" translatable="false">https://github.com/amen-app/swipy-android/Privacy</string>
+    <string name="github_url" translatable="false">https://appora-store.github.io/</string>
+    <string name="privacy_policy_url" translatable="false">https://amen-apps.github.io/privacy/</string>
 
     <!-- Splash Screen -->
     <string name="splash_start_now">Let\'s Start</string>
